@@ -1,0 +1,24 @@
+{
+    "name": "alfacode-team/hkm-plugin-platform-console",
+    "description": "Super-administrator console: operator seats, the task board, the audit trail and the broadcast log. Platform-scoped, never school-scoped.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Plugins\\PlatformConsole\\": ""
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Plugins\\PlatformConsole\\Tests\\": "tests/"
+        }
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

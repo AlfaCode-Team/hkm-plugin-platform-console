@@ -1,0 +1,101 @@
+{
+    "name": "platform-console",
+    "version": "0.1.0",
+    "kernel": "^1.19.0",
+    "solves": "platform.console",
+    "type": "module",
+    "requires": [
+        "database.management"
+    ],
+    "exposes": [
+        "Plugins\\PlatformConsole\\API\\Contracts\\PlatformConsoleContract"
+    ],
+    "routePrefix": "/api/console",
+    "routeFilters": [
+        "auth"
+    ],
+    "routes": [
+        {
+            "method": "GET",
+            "path": "/me",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\OperatorController@me",
+            "name": "console.me",
+            "faces": ["admin"]
+        },
+        {
+            "method": "GET",
+            "path": "/tasks",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\TaskController@index",
+            "name": "console.tasks.index",
+            "faces": ["admin"]
+        },
+        {
+            "method": "POST",
+            "path": "/tasks",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\TaskController@store",
+            "name": "console.tasks.store",
+            "faces": ["admin"]
+        },
+        {
+            "method": "PUT",
+            "path": "/tasks/{id:num}",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\TaskController@update",
+            "name": "console.tasks.update",
+            "faces": ["admin"]
+        },
+        {
+            "method": "POST",
+            "path": "/tasks/{id:num}/transitions/{action:enum(start|pause|resume|complete|reopen)}",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\TaskController@transition",
+            "name": "console.tasks.transition",
+            "faces": ["admin"]
+        },
+        {
+            "method": "POST",
+            "path": "/tasks/{id:num}/withdraw",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\TaskController@withdraw",
+            "name": "console.tasks.withdraw",
+            "faces": ["admin"]
+        },
+        {
+            "method": "POST",
+            "path": "/phases/{id:num}/status",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\TaskController@phase",
+            "name": "console.phases.status",
+            "faces": ["admin"]
+        },
+        {
+            "method": "GET",
+            "path": "/broadcasts",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\BroadcastController@index",
+            "name": "console.broadcasts.index",
+            "faces": ["admin"]
+        },
+        {
+            "method": "POST",
+            "path": "/broadcasts",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\BroadcastController@open",
+            "name": "console.broadcasts.open",
+            "faces": ["admin"]
+        },
+        {
+            "method": "POST",
+            "path": "/broadcasts/{id:num}/settle",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\BroadcastController@settle",
+            "name": "console.broadcasts.settle",
+            "faces": ["admin"]
+        },
+        {
+            "method": "GET",
+            "path": "/audit",
+            "handler": "Plugins\\PlatformConsole\\Infrastructure\\Http\\Controllers\\AuditController@index",
+            "name": "console.audit.index",
+            "faces": ["admin"]
+        }
+    ],
+    "emits": [],
+    "listens": [],
+    "files": [],
+    "documentation": "Super-administrator console: operator seats, the task board, the audit trail and the broadcast log. Central, platform-scoped, never school-scoped.",
+    "config": []
+}
