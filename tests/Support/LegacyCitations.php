@@ -37,6 +37,7 @@ final class LegacyCitations
             'public/admin_dash/_bootstrap.php:161' => "'password'",
             'public/admin_dash/_bootstrap.php:169' => "'password'",
             'public/admin_dash/_bootstrap.php:200' => 'bootstrapElimuSA($pdo);',
+            'public/admin_dash/_bootstrap.php:155' => 'Seed default Super Admin accounts',
 
             // ── _tasks_common.php: the helpers every task endpoint shares ──
             'public/admin_dash/ajax/_tasks_common.php:38' => "if (empty(\$_SESSION['elimu_sa_id']))",

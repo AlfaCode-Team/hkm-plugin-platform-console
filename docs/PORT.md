@@ -124,6 +124,10 @@ be a positive decimal integer naming a row whose status is `active`
 (`ConsoleService::seat()`). A role in the identity's claims is never consulted.
 That is the decision school-access D10 makes for the same reason.
 
+Two further preconditions run in the same call, before the seat is read: the
+identity must be CENTRAL, meaning an empty tenant (D27), and a personal access
+token must carry the `console:administer` ability (D28).
+
 ### 3.3 The order every action follows
 
 1. **Seat** — re-read the operator, or refuse (401 for a guest, 403 for a non-seat
@@ -329,6 +333,32 @@ the manager's own rollback is a no-op once its depth has reached zero (see L5). 
 the session's `elimu_sa_name`, which the legacy trusted (`notify_send.php:50`).
 
 ---
+
+**D27. An empty tenant is the central context, and it is not "all tenants".** This
+console serves the platform, so the identity must carry no tenant. A non-empty tenant
+is a school's user, and its userId is a number in that school's space, not a seat id.
+Such an identity is refused `not_an_operator` (403), with the audit detail `tenant_bound`,
+before the seat is read. Nothing in this module scopes by tenant: the console is
+cross-tenant by design, and that authority belongs to the seat alone. An empty tenant
+does not widen anything here; it is simply the only context admitted.
+The tokens that reach this check are `session` (tenant from the login-time user row),
+`api_key` (`PersonalAccessTokenLayer`, tenant always `''`) and `jwt` (tenant from the
+signed `tnt` claim). **Not verified:** that the project's central sign-in mints operator
+sessions with an empty tenant. An operator who signs in through a school context will
+be refused, and the first symptom is `not_an_operator` with the detail `tenant_bound`.
+Pinned by `CredentialGateTest::a_tenant_bound_identity_is_refused_even_when_its_user_id_names_a_seat`.
+
+**D28. A bearer credential may do only what it was minted for.** A personal access token
+carries its abilities in `permissions`, and the console previously ignored them, so a
+token minted to read could write. An `api_key` identity now needs `console:administer`
+(`ConsoleService::ABILITY`) in addition to its seat, and is refused `ability_missing`
+(403) otherwise, with the refusal audited. A browser `session` has no abilities list and is
+judged by its seat. Scope of the rule: it covers the `api_key` type only. The `jwt`
+type's permissions come from the project's claims, which this module has not verified,
+so it is not gated by ability here. Note also that `Identity::hasPermission()` treats a
+`'*'` as every permission, so a token minted with `'*'` passes the ability: whether the
+Auth plugin lets a user mint `'*'` was not verified. Pinned by
+`CredentialGateTest` (the three token cases).
 
 ## 6. Findings in the legacy
 

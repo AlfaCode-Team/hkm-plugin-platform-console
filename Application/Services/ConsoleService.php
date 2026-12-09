@@ -39,8 +39,9 @@ use Plugins\PlatformConsole\Infrastructure\Persistence\TaskRepository;
  * THE ORDER EVERY ACTION FOLLOWS
  * ════════════════════════════════════════════════════════════════════════════
  *   1. SEAT      `seat()` re-reads the operator row for the identity. A guest is
- *                401; an identity with no admitted row is 403. The role claimed in
- *                the token is never consulted.
+ *                401; a tenant-bound identity and an identity with no admitted row
+ *                are 403. A personal access token must also carry `console:administer`.
+ *                The role claimed in the token is never consulted.
  *   2. VALIDATE  pure checks on the input. A malformed request writes nothing.
  *   3. AUDIT     `intent()` writes the audit row, committed, BEFORE the effect. If
  *                the row cannot be written the action does not happen (503).
@@ -66,6 +67,17 @@ use Plugins\PlatformConsole\Infrastructure\Persistence\TaskRepository;
  */
 final class ConsoleService implements PlatformConsoleContract
 {
+    /**
+     * The ability a bearer credential must carry to act here. A personal access
+     * token carries its abilities in `permissions` (Auth/Security/PersonalAccessTokenLayer.php),
+     * and a token minted to read must not be able to write. A browser session has no
+     * abilities list and is judged by its seat alone.
+     */
+    public const ABILITY = 'console:administer';
+
+    /** The token type a personal access token arrives with. */
+    private const CREDENTIAL = 'api_key';
+
     /** Hash of a random value, compared against when no seat matches, so an unknown e-mail costs the same as a wrong password. */
     private ?string $dummyHash = null;
 
@@ -331,6 +343,19 @@ final class ConsoleService implements PlatformConsoleContract
         }
 
         $now = $this->clock->timestamp();
+
+        // THIS IS A CENTRAL CONSOLE, so the empty tenant is the only tenant it serves.
+        // A non-empty tenant is a school's user, whose userId is a number in THAT school's
+        // space and says nothing about a seat. Refused before any seat is read.
+        //
+        // The empty tenant is NOT read as "all tenants". Nothing here scopes by tenant;
+        // the console is cross-tenant by design, and that authority belongs to the seat
+        // alone. An identity that carries a tenant is simply not the platform.
+        if ($identity->tenantId !== '') {
+            $this->refusalAudit(null, AuditAction::ACCESS_DENIED, 'tenant_bound', null, $now, 'identity:' . mb_substr($identity->userId, 0, 64));
+            throw ConsoleRefused::notAnOperator();
+        }
+
         $seatId = self::seatId($identity->userId);
         $operator = $seatId === null ? null : $this->operators->findById($seatId);
 
@@ -342,6 +367,11 @@ final class ConsoleService implements PlatformConsoleContract
         if (! $operator->admitted()) {
             $this->refusalAudit($operator->id, AuditAction::ACCESS_DENIED, 'inactive', null, $now);
             throw ConsoleRefused::inactive();
+        }
+
+        if ($identity->tokenType === self::CREDENTIAL && ! $identity->hasPermission(self::ABILITY)) {
+            $this->refusalAudit($operator->id, AuditAction::ACCESS_DENIED, 'ability_missing', null, $now);
+            throw ConsoleRefused::abilityMissing();
         }
 
         return $operator;

@@ -42,6 +42,15 @@ final class ConsoleRefused extends \RuntimeException implements HttpStatusAware
         return new self('Accès réservé aux super-administrateurs.', 403, 'not_an_operator');
     }
 
+    /**
+     * The seat is an operator, but the bearer credential was not minted with the
+     * console's ability. 403, and the reason names the missing ability.
+     */
+    public static function abilityMissing(): self
+    {
+        return new self('Ce jeton n’a pas le droit d’administrer la console.', 403, 'ability_missing');
+    }
+
     /** A seat exists and is not active. */
     public static function inactive(): self
     {
